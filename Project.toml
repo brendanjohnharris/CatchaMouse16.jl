@@ -15,10 +15,15 @@ TimeseriesFeatures = "f3112013-b923-4dfa-b867-8806c885f823"
 catchaMouse16_jll = "dcffe42e-adbb-5815-9d51-5ab017577a26"
 
 [compat]
+DelimitedFiles = "1.9"
 DimensionalData = "0.26 - 0.30"
+Libdl = "1.10"
+LinearAlgebra = "1.10"
+Pkg = "1.10"
 Reexport = "1"
-TimeseriesFeatures = "0.6 - 0.7"
-catchaMouse16_jll = "0.1"
+Statistics = "1.10"
+TimeseriesFeatures = "0.6 - 0.8"
+catchaMouse16_jll = "0.2"
 julia = "1.10"
 
 [extras]
