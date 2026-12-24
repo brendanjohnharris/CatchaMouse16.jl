@@ -26,28 +26,28 @@ end
 # Test catchaMouse16, time series by time series
 println("Testing sample datasets")
 @testitem "Reference values" setup=[Setup] begin
-    # From CatchaMouse16 0.3.0 (TimeseriesFeatures 0.6, DimensionalData 0.29) on the bundled series
+    # From catchaMouse16_jll 0.2.0 (CatchaMouse16 0.3.1, TimeseriesFeatures 0.7) on the bundled
+    # series. Versus 0.1, DN_RemovePoints changes everywhere (FFT fix; 0.1's Linux and Windows
+    # values were wrong), ST_LocalExtrema for :test (N = 270, not a multiple of 100) and
+    # SC_FluctAnal for :testShort (NaN, as in hctsa)
     ref = Dict(:test => [2.875377261401869, 2.855570538752459, 2.9187178611949864,
                    1.324309696652069, 0.4426370515516933, 0.5445599109679107,
                    0.07003510827345188, 0.261431784092801, 0.11111111111111112, 0.0,
                    0.007434944237918215, 0.17755148598226772, -2.2096969230384587, NaN,
-                   0.990758020514418, 0.8727466199999996],
+                   0.9739523759230868, 0.8461015629629627],
                :testSinusoid => [0.4509145031660828, 0.45090417355280243,
                    0.4510919358781395, 1.3251622950476059, 0.5501054858792254,
                    7.358147606405264e-5, 0.08194074608854059, 0.05229435885535619,
                    -0.10121034266290826, 0.0, 0.009, 0.08307506308540712,
-                   -47.3682069091716, NaN, 0.9908867356778752, 0.74415834],
+                   -47.3682069091716, NaN, 0.9892745194000561, 0.74415834],
                :testShort => [0.17936216722051213, 0.15913036340366593,
-                   0.2365137600039373, 1.427061043380725, 0.17441604792151594, NaN, 0.0,
+                   0.2365137600039373, 1.427061043380725, 0.17441604792151594, NaN, NaN,
                    1.2160864188125922, -0.04587909238408182, 0.0, 0.0,
-                   0.17621430826822912, NaN, NaN, 0.13026896495847023, NaN])
-    # DN_RemovePoints qsorts without breaking ties, so tied values (as in these series) are
-    # dropped in an order that depends on the C library; macOS differs from glibc
-    skip = Sys.isapple() ? [:DN_RemovePoints_absclose_05_ac2rat] : Symbol[]
+                   0.17621430826822912, NaN, NaN, 0.10026916467007706, NaN])
     for (s, r) in ref
         f = Array(CatchaMouse16.catchaMouse16_raw(testdata[s]))
         @test isnan.(f) == isnan.(r)
-        i = findall(n -> n ∉ skip, CatchaMouse16.featurenames) ∩ findall(!isnan, r)
+        i = findall(!isnan, r)
         @test f[i]≈r[i] rtol=1e-10
     end
     @test all(isnan, CatchaMouse16.catchaMouse16_raw(testdata[:testNaN]))
@@ -63,7 +63,7 @@ end
 # Test short name version is the same as the full version
 println("Testing short names, c16")
 @testitem "Short names" setup=[Setup] begin
-    @test parent(catchaMouse16(X)) == parent(c16(X))
+    @test isequal(parent(catchaMouse16(X)), parent(c16(X))) # SC_FluctAnal can be NaN
 end
 
 println("Testing 1000×20×20 array input")
@@ -125,10 +125,10 @@ println("Testing CatchaMouse16 SuperFeatures")
     @test catchaMouse16²(X) !== catchaMouse16_raw²(X)
     @test catchaMouse16_raw²(X) !==
           catchaMouse16_raw²(mapslices(CatchaMouse16.z_score, X, dims = 1))
-    @test catchaMouse16²(X) ==
-          catchaMouse16_raw²(mapslices(CatchaMouse16.z_score, X, dims = 1))
+    @test isequal(catchaMouse16²(X),
+                  catchaMouse16_raw²(mapslices(CatchaMouse16.z_score, X, dims = 1)))
     # @test catchaMouse16²[1:10] isa SuperFeatureSet # Ideally
-    @test catchaMouse16_raw²[1:10](X) == catchaMouse16_raw²(X)[1:10, :]
+    @test isequal(catchaMouse16_raw²[1:10](X), catchaMouse16_raw²(X)[1:10, :])
 
     # @benchmark catchaMouse16_raw²(X)
     # @benchmark catchaMouse16²(X)
@@ -160,12 +160,19 @@ end
 
 @testitem "Types" setup=[Setup] begin
     X = rand(Int16, 1000, 10, 10)
-    _F = catchaMouse16(X)
+    _F = parent(catchaMouse16(X))
     @test eltype(_F) <: Float64
+    n = isnan.(_F) # SC_FluctAnal can be NaN
+    # Float32 z-scores differ by rounding, which DN_RemovePoints amplifies on white noise: it
+    # divides by the lag-2 autocorrelation, which is near 0. Over 100 draws, 4 failed at
+    # rtol = 1e-4 through this feature alone
+    dn = CatchaMouse16.featurenames .== :DN_RemovePoints_absclose_05_ac2rat
     for T in [Int, Int32, Float32, Float64]
-        F = catchaMouse16(T.(X))
+        F = parent(catchaMouse16(T.(X)))
         @test eltype(F) <: Float64
-        @test F≈_F rtol=1e-4
+        @test isnan.(F) == n
+        i = T == Float32 ? .!n .& .!dn : .!n
+        @test F[i]≈_F[i] rtol=1e-4
     end
 end
 
