@@ -119,8 +119,14 @@ end
 
 println("Testing CatchaMouse16 SuperFeatures")
 @testitem "CatchaMouse16 SuperFeatures" setup=[Setup] begin
-    catchaMouse16² = vcat(fill(catchaMouse16, 22)...)
-    catchaMouse16_raw² = vcat(fill(CatchaMouse16.catchaMouse16_raw, 22)...)
+    # Distinct names, since TimeseriesFeatures 0.8 merges features sharing a name and function
+    nm(i) = Symbol.(CatchaMouse16.featurenames, :_, i)
+    ds, ks = CatchaMouse16.featuredescriptions, CatchaMouse16.featurekeywords
+    catchaMouse16² = vcat((SuperFeatureSet(CatchaMouse16.features, nm(i), ds, ks,
+                                           CatchaMouse16.zᶠ) for i in 1:22)...)
+    catchaMouse16_raw² = vcat((FeatureSet(CatchaMouse16.features, nm(i), ds, ks)
+                               for i in 1:22)...)
+    @test length(catchaMouse16²) == length(catchaMouse16_raw²) == 352
     X = rand(1000, 10)
     @test catchaMouse16²(X) !== catchaMouse16_raw²(X)
     @test catchaMouse16_raw²(X) !==

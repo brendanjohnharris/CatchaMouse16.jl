@@ -22,7 +22,7 @@ LinearAlgebra = "1.10"
 Pkg = "1.10"
 Reexport = "1"
 Statistics = "1.10"
-TimeseriesFeatures = "0.6 - 0.7"
+TimeseriesFeatures = "0.6 - 0.8"
 catchaMouse16_jll = "0.2"
 julia = "1.10"
 

@@ -46,14 +46,14 @@ All _catchaMouse16_ features can be evaluated with:
 𝐟 = catchaMouse16(𝐱)
 F = catchaMouse16(X)
 ```
-If an array is provided, containing one time series in each of N columns, then a 22×N `FeatureArray` of feature values will be returned (a subtype of [AbstractDimArray](https://github.com/rafaqz/DimensionalData.jl)).
+If an array is provided, containing one time series in each of N columns, then a 16×N `FeatureArray` of feature values will be returned (a subtype of [AbstractDimArray](https://github.com/rafaqz/DimensionalData.jl)).
 A `FeatureArray` has most of the properties and methods of an Array but is annotated with feature names that can be accessed with `getnames(F)`.
 If a vector is provided (a single time series) then a vector of feature values will be returned as a `FeatureVector`, a one-dimensional `FeatureArray`.
 
 Since `catchaMouse16` is a `FeatureSet` it can be indexed with a vector of feature names as symbols to calculate a `FeatureArray` for a subset of _catchaMouse16_. For details on the `Feature`, `FeatureSet` and `FeatureArray` types check out the package docs.
 
 > [!NOTE]
-> With TimeseriesFeatures 0.7, feature sets are evaluated serially by default. To evaluate time series in parallel, pass `chart = Chart(Threaded())` from MoreMaps.jl (see [TimeseriesFeatures.jl](https://github.com/brendanjohnharris/TimeseriesFeatures.jl#parallelism-and-progress-with-moremapsjl)).
+> Since TimeseriesFeatures 0.7, feature sets are evaluated serially by default. To evaluate time series in parallel, pass `chart = Chart(Threaded())` from MoreMaps.jl (see [TimeseriesFeatures.jl](https://github.com/brendanjohnharris/TimeseriesFeatures.jl#parallelism-and-progress-with-moremapsjl)).
 
 Note that some features may spit out warnings to stderr or stdout for short time series. You can suppress these with:
 ```Julia
