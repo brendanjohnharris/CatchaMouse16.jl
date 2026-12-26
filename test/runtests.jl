@@ -74,6 +74,7 @@ println("Testing sample datasets")
     @test Dict(testdata) isa Dict{Symbol, Vector{Float64}}
     @test Dict(testoutput) isa Dict{Symbol, Union{Nothing, Dict{Symbol, Float64}}}
     @test_throws KeyError testdata[:nope]
+    @test keys(testdata) == testnames !== keys(testdata) # a copy, so nobody changes the names
 end
 
 # Test catchaMouse16 on a matrix
