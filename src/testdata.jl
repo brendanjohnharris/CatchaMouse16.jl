@@ -7,6 +7,10 @@ const test_dir = Ref("") # where the download went, in case its hash differs
 const test_lock = ReentrantLock() # only one thread starts the download
 
 function download_testdata()
+    download = retry(
+        Downloads.download; delays = ExponentialBackOff(n = 3, first_delay = 1),
+        check = (_, err) -> err isa Downloads.RequestError && err.response.status >= 500 # GitHub sometimes answers 503
+    )
     return create_artifact() do artifact_dir
         test_url_base = "https://raw.githubusercontent.com/brendanjohnharris/catch22/8c76cabb12b9005990a357fd907c37ce8858510d/testData" # v0.4.0
         testfiles = [
@@ -23,13 +27,13 @@ function download_testdata()
             "testSinusoid_output.txt"
         ]
         for f in testfiles
-            file = Downloads.download("$(test_url_base)/$f", joinpath(artifact_dir, f))
+            file = download("$(test_url_base)/$f", joinpath(artifact_dir, f))
             chmod(file, 0o644) # an executable bit on Windows changes the hash
         end
     end
 end
 
-function test_datadir() # download on first use so the package installs and loads offline
+function test_datadir() # download on first use so the package compiles and loads offline
     artifact_exists(test_hash) && return artifact_path(test_hash)
     return @lock test_lock begin
         isdir(test_dir[]) || (test_dir[] = artifact_path(download_testdata()))

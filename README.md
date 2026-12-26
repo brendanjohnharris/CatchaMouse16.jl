@@ -23,7 +23,7 @@ using CatchaMouse16
 ```
 
 ## Input time series
-The input time series can be provided as a `Vector{Float64}` or `Array{Float64, 2}`. If an array is provided, the time series must occupy its _columns_. For example, this package provides a few test time series from [_catchaMouse16_](https://www.github.com/dynamicsandneuralsystems/catchaMouse16) (downloaded on first use):
+The input time series can be provided as a `Vector{Float64}` or `Array{Float64, 2}`. If an array is provided, the time series must occupy its _columns_. For example, this package provides a few test time series from [_catch22_](https://www.github.com/DynamicsAndNeuralSystems/catch22) (downloaded on first use):
 ```Julia
 𝐱 = CatchaMouse16.testdata[:testSinusoid] # a Vector{Float64}
 X = randn(1000, 10) # an Array{Float64, 2} with 10 time series

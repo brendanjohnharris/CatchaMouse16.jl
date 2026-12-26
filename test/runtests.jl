@@ -71,6 +71,8 @@ println("Testing sample datasets")
     end
     @test all(isnan, CatchaMouse16.catchaMouse16_raw(testdata[:testNaN]))
     @test CatchaMouse16.artifact_exists(CatchaMouse16.test_hash)
+    @test Dict(testdata) isa Dict{Symbol, Vector{Float64}}
+    @test_throws KeyError testdata[:nope]
 end
 
 # Test catchaMouse16 on a matrix
