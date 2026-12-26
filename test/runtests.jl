@@ -72,6 +72,7 @@ println("Testing sample datasets")
     @test all(isnan, CatchaMouse16.catchaMouse16_raw(testdata[:testNaN]))
     @test CatchaMouse16.artifact_exists(CatchaMouse16.test_hash)
     @test Dict(testdata) isa Dict{Symbol, Vector{Float64}}
+    @test Dict(testoutput) isa Dict{Symbol, Union{Nothing, Dict{Symbol, Float64}}}
     @test_throws KeyError testdata[:nope]
 end
 
