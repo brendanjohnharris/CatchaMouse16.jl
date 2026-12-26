@@ -4,6 +4,25 @@ using TestItemRunner
 
 @run_package_tests
 
+@testitem "Test data is downloaded on first use" begin
+    import CatchaMouse16: testdata, testoutput, test_dir, Downloads
+    depots = copy(DEPOT_PATH)
+    mktempdir() do depot
+        copy!(DEPOT_PATH, [depot]) # no data on this machine
+        test_dir[] = ""
+        try
+            withenv("https_proxy" => "http://127.0.0.1:1", "no_proxy" => "localhost") do # no network
+                @test haskey(testdata, :test)
+                @test_throws Downloads.RequestError testdata[:test]
+                @test_throws Downloads.RequestError testoutput[:test]
+            end
+            @test all(==("CACHEDIR.TAG"), readdir(joinpath(depot, "artifacts")))
+        finally
+            copy!(DEPOT_PATH, depots)
+        end
+    end
+end
+
 @testsnippet Setup begin
     using CatchaMouse16
     using CatchaMouse16.DimensionalData
@@ -51,6 +70,7 @@ println("Testing sample datasets")
         @test f[i]≈r[i] rtol=1e-10
     end
     @test all(isnan, CatchaMouse16.catchaMouse16_raw(testdata[:testNaN]))
+    @test CatchaMouse16.artifact_exists(CatchaMouse16.test_hash)
 end
 
 # Test catchaMouse16 on a matrix
