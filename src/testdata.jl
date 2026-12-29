@@ -13,22 +13,22 @@ function download_testdata()
         check = (_, err) -> err isa Downloads.RequestError && err.response.status >= 500 # GitHub sometimes answers 503 many times in a row
     )
     return create_artifact() do artifact_dir
-        test_url_base = "https://raw.githubusercontent.com/brendanjohnharris/catch22/8c76cabb12b9005990a357fd907c37ce8858510d/testData" # v0.4.0
+        test_url_base = "https://raw.githubusercontent.com/DynamicsAndNeuralSystems/catch22/v1.2.0/testData"
         testfiles = [
-            "test.txt",
-            "test2.txt",
-            "testInf.txt",
-            "testInfMinus.txt",
-            "testNaN.txt",
-            "testShort.txt",
-            "testSinusoid.txt",
-            "test_output.txt",
-            "test2_output.txt",
-            "testShort_output.txt",
-            "testSinusoid_output.txt"
+            "basic/test.txt",
+            "basic/test2.txt",
+            "pathological/testInf.txt",
+            "pathological/testInfMinus.txt",
+            "pathological/testNaN.txt",
+            "basic/testShort.txt",
+            "basic/testSinusoid.txt",
+            "basic/test_output.txt",
+            "basic/test2_output.txt",
+            "basic/testShort_output.txt",
+            "basic/testSinusoid_output.txt"
         ]
         for f in testfiles
-            file = download("$(test_url_base)/$f", joinpath(artifact_dir, f))
+            file = download("$(test_url_base)/$f", joinpath(artifact_dir, basename(f)))
             chmod(file, 0o644) # an executable bit on Windows changes the hash
         end
     end
